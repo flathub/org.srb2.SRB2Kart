@@ -16,17 +16,15 @@ finish-args:
   - --persist=.srb2kart
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
   - --filesystem=xdg-run/discord-ipc-0
+  - --env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/gamescope/bin
 
 add-extensions:
-  com.valvesoftware.Steam.Utility.gamescope:
-    version: stable
+  org.freedesktop.Platform.VulkanLayer.gamescope:
+    directory: lib/extensions/vulkan/gamescope
+    version: 'stable'
     add-ld-path: lib
     no-autodownload: true
     autodelete: true
-    directory: utils/gamescope
-
-cleanup-commands:
-  - mkdir -p /app/utils/gamescope
 
 cleanup:
   - /include
