@@ -43,8 +43,6 @@ modules:
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_INSTALL_LIBDIR=lib
-    # cleanup:
-    #   - /lib/*.so
     sources:
       - type: archive
         url: https://github.com/libgme/game-music-emu/releases/download/0.6.6/libgme-0.6.6-src.tar.gz
@@ -55,18 +53,18 @@ modules:
           stable-only: true
           url-template: https://github.com/libgme/game-music-emu/releases/download/$version/libgme-$version-src.tar.gz
 
-  - name: libmodplug
+  - name: libxmp
     buildsystem: autotools
     sources:
       - type: archive
-        url: https://sourceforge.net/projects/modplug-xmms/files/libmodplug/0.8.9.2/libmodplug-0.8.9.2.tar.gz
-        sha256: e4d9cb46da78a639d6eadb4ff3ab955f68c3099579b5310af64b37091e28957e
+        url: https://github.com/libxmp/libxmp/releases/download/libxmp-4.7.4/libxmp-4.7.4.tar.gz
+        sha256: a25583aa3b031c78ba0b4e83387fa596fb05742622e60f60d1540ee2af79b8d9
         x-checker-data:
           type: anitya
-          project-id: 5669
-          url-template: https://sourceforge.net/projects/modplug-xmms/files/libmodplug/$version/libmodplug-$version.tar.gz
+          project-id: 1784
+          url-template: https://github.com/libxmp/libxmp/releases/download/libxmp-$version/libxmp-$version.tar.gz
 
-  # NOTE: SDL2_mixer is rebuilt locally with libmodplug support to preserve XM module playback.
+  # NOTE: SDL2_mixer is rebuilt locally with libxmp support to preserve XM module playback.
   # The version provided by the Flathub runtime does not support XM music, so this duplication is intentional.
   # This can be removed if the runtime SDL2_mixer gains XM support (e.g. via libmodplug or libxmp).
   - name: sdl2-mixer
@@ -91,15 +89,6 @@ modules:
       - -DCMAKE_INSTALL_LIBDIR=lib
     cleanup:
       - /share/doc
-    # sources:
-    #   - type: archive
-    #     url: https://github.com/Tencent/rapidjson/archive/refs/tags/v1.1.0.tar.gz
-    #     sha256: bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e
-    #     x-checker-data:
-    #       type: anitya
-    #       project-id: 7422
-    #       stable-only: true
-    #       url-template: https://github.com/Tencent/rapidjson/archive/refs/tags/v$version.tar.gz
     sources:
       - type: archive
         # latest commit as of 2026-02
@@ -137,11 +126,8 @@ modules:
             ARCH_MAKE_ARGS: LINUX64=1 X86_64=1
     build-commands:
       - >
-        make -C src -j $FLATPAK_BUILDER_N_JOBS  NOUPX=1 SDL=1 HAVE_DISCORDRPC=1  HAVE_GME=1
-        GME_CFLAGS="-I/app/include" GME_LDFLAGS="-L/app/lib -lgme"
-        HAVE_LIBXMP=1 LIBXMP_CFLAGS="-I/app/include" LIBXMP_LDFLAGS="-L/app/lib -lxmp"
-        HAVE_FLUIDSYNTH=1 FLUID_CFLAGS="-I/app/include" FLUID_LDFLAGS="-L/app/lib
-        -lfluidsynth"
+        make -C src -j $FLATPAK_BUILDER_N_JOBS 
+        NOUPX=1 SDL=1 HAVE_DISCORDRPC=1 
         $ARCH_MAKE_ARGS
       - install -Dm755 bin/Linux*/Release/lsdl2srb2kart /app/bin/srb2kart
       - install -Dm644 srb2.png -t /app/share/icons/hicolor/256x256/apps/
