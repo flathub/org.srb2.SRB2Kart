@@ -16,17 +16,15 @@ finish-args:
   - --persist=.srb2kart
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
   - --filesystem=xdg-run/discord-ipc-0
+  - --env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/gamescope/bin
 
 add-extensions:
-  com.valvesoftware.Steam.Utility.gamescope:
-    version: stable
+  org.freedesktop.Platform.VulkanLayer.gamescope:
+    directory: lib/extensions/vulkan/gamescope
+    version: 'stable' 
     add-ld-path: lib
     no-autodownload: true
     autodelete: true
-    directory: utils/gamescope
-
-cleanup-commands:
-  - mkdir -p /app/utils/gamescope
 
 cleanup:
   - /include
@@ -41,10 +39,8 @@ modules:
 
   - name: libgme
     buildsystem: cmake-ninja
-    config-opts:
+    config-opts: 
       - -DCMAKE_INSTALL_LIBDIR=lib
-    # cleanup:
-    #   - /lib/*.so
     sources:
       - type: archive
         url: https://github.com/libgme/game-music-emu/releases/download/0.6.6/libgme-0.6.6-src.tar.gz
@@ -57,6 +53,8 @@ modules:
 
   - name: libmodplug
     buildsystem: autotools
+    build-options:
+      cxxflags: "-O3 -Wno-register"
     sources:
       - type: archive
         url: https://sourceforge.net/projects/modplug-xmms/files/libmodplug/0.8.9.2/libmodplug-0.8.9.2.tar.gz
@@ -91,25 +89,15 @@ modules:
       - -DCMAKE_INSTALL_LIBDIR=lib
     cleanup:
       - /share/doc
-    # sources:
-    #   - type: archive
-    #     url: https://github.com/Tencent/rapidjson/archive/refs/tags/v1.1.0.tar.gz
-    #     sha256: bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e
-    #     x-checker-data:
-    #       type: anitya
-    #       project-id: 7422
-    #       stable-only: true
-    #       url-template: https://github.com/Tencent/rapidjson/archive/refs/tags/v$version.tar.gz
     sources:
       - type: archive
         # latest commit as of 2026-02
         url: https://github.com/Tencent/rapidjson/archive/24b5e7a8b27f42fa16b96fc70aade9106cf7102f.tar.gz
         sha256: 2d2601a82d2d3b7e143a3c8d43ef616671391034bc46891a9816b79cf2d3e7a8
-
   - name: discord-rpc
     build-options:
-      cflags: -O3 -Wno-error
-      cxxflags: -O3 -Wno-error
+      cflags: "-O3 -Wno-error"
+      cxxflags: "-O3 -Wno-error"
     buildsystem: cmake-ninja
     config-opts:
       - -DBUILD_SHARED_LIBS=ON
@@ -128,6 +116,9 @@ modules:
       # -std=gnu17: A quick fix for: `error: cannot use keyword ‘false’ as enumeration constant` error
       # -I/app/include/SDL2:  A quick fix for: `fatal error: SDL_mixer.h: No such file or directory` error
       cflags: -O3 -std=gnu17 -I/app/include/SDL2
+      env:
+        LDFLAGS: "-L/app/lib -L/app/lib64"
+        PKG_CONFIG_PATH: "/app/lib/pkgconfig:/app/share/pkgconfig"
       arch:
         aarch64:
           env:
@@ -137,11 +128,8 @@ modules:
             ARCH_MAKE_ARGS: LINUX64=1 X86_64=1
     build-commands:
       - >
-        make -C src -j $FLATPAK_BUILDER_N_JOBS  NOUPX=1 SDL=1 HAVE_DISCORDRPC=1  HAVE_GME=1
-        GME_CFLAGS="-I/app/include" GME_LDFLAGS="-L/app/lib -lgme"
-        HAVE_LIBXMP=1 LIBXMP_CFLAGS="-I/app/include" LIBXMP_LDFLAGS="-L/app/lib -lxmp"
-        HAVE_FLUIDSYNTH=1 FLUID_CFLAGS="-I/app/include" FLUID_LDFLAGS="-L/app/lib
-        -lfluidsynth"
+        make -C src -j $FLATPAK_BUILDER_N_JOBS 
+        NOUPX=1 SDL=1 HAVE_DISCORDRPC=1
         $ARCH_MAKE_ARGS
       - install -Dm755 bin/Linux*/Release/lsdl2srb2kart /app/bin/srb2kart
       - install -Dm644 srb2.png -t /app/share/icons/hicolor/256x256/apps/
@@ -168,7 +156,7 @@ modules:
   - name: srb2kart-assets
     buildsystem: simple
     build-commands:
-      - install apply_extra -t /app/bin/
+      - install -t $FLATPAK_DEST/bin apply_extra
     sources:
       - type: extra-data
         filename: Data.zip
@@ -177,6 +165,6 @@ modules:
         size: 220991971
       - type: script
         commands:
-          - unzip Data.zip *.kart srb2.srb mdls* > /dev/null
+          - bsdtar -xf Data.zip --include="*.kart" --include="srb2.srb" --include="mdls*"
           - rm Data.zip
         dest-filename: apply_extra
