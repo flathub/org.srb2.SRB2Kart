@@ -163,6 +163,6 @@ modules:
         size: 220991971
       - type: script
         commands:
-          - bsdtar -xf Data.zip --include="*.kart" --include="srb2.srb" --include="mdls*"
+          - bsdtar -xf Data.zip "*.kart" srb2.srb "mdls*"
           - rm Data.zip
         dest-filename: apply_extra
