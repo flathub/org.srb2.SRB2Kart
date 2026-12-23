@@ -88,25 +88,21 @@ modules:
     cleanup:
       - /share/doc
     sources:
-      - type: archive
-        # latest commit as of 2026-02
-        url: https://github.com/Tencent/rapidjson/archive/24b5e7a8b27f42fa16b96fc70aade9106cf7102f.tar.gz
-        sha256: 2d2601a82d2d3b7e143a3c8d43ef616671391034bc46891a9816b79cf2d3e7a8
+      - type: git
+        # latest commit as of 2026-12
+        url: https://github.com/Tencent/rapidjson.git
+        commit: 297637bc0a0f00dc504dbc1a47ebdaa577f8ae19
 
   - name: discord-rpc
-    build-options:
-      cflags: -O3 -Wno-error
-      cxxflags: -O3 -Wno-error
     buildsystem: cmake-ninja
     config-opts:
       - -DBUILD_SHARED_LIBS=ON
       - -DBUILD_EXAMPLES=OFF
-      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DCMAKE_INSTALL_LIBDIR=lib
     sources:
       - type: git
-        url: https://github.com/discord/discord-rpc.git
-        commit: 963aa9f3e5ce81a4682c6ca3d136cddda614db33
+        url: https://github.com/harmonytf/discord-rpc.git
+        commit: deedb52ce511728458641783cb6d80c7bbdde38c
 
   - name: srb2kart
     buildsystem: simple
